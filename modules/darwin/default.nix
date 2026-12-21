@@ -39,7 +39,7 @@ in
     services = {
       yabai = {
         enable = true;
-        enableScriptingAddition = true;
+        enableScriptingAddition = false;
         config = {
           focus_follows_mouse = "autoraise";
           mouse_follows_focus = "on";
@@ -92,6 +92,7 @@ in
           autohide = true;
           show-recents = false;
           launchanim = true;
+          mru-spaces = false;
           mouse-over-hilite-stack = true;
           orientation = "bottom";
           tilesize = 64;

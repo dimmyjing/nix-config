@@ -42,7 +42,6 @@ return {
         terraform = { 'terraform_fmt' },
 
         rust = { 'rustfmt' },
-        swift = { 'swift_format' },
       },
     },
     init = function()

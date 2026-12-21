@@ -19,6 +19,8 @@
     homebrew-cask.flake = false;
     homebrew-bundle.url = "github:homebrew/homebrew-bundle";
     homebrew-bundle.flake = false;
+    homebrew-tap-jurplel.url = "github:jurplel/homebrew-tap";
+    homebrew-tap-jurplel.flake = false;
   };
 
   # Wired using https://nixos-unified.org/guide/autowiring

@@ -7,7 +7,7 @@
         recursive = true;
       };
 
-      ".config/karabiner/karabiner.json" = lib.mkIf pkgs.stdenv.isDarwin {
+      ".config/karabiner/karabiner.json" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         source = ../../files/karabiner.json;
       };
     };

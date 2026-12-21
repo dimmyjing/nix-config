@@ -20,9 +20,13 @@
       GOENV = "${config.xdg.configHome}/go/env";
       GOPATH = "${config.xdg.dataHome}/go";
       GOCACHE = "${config.xdg.cacheHome}/go-build";
-      PKG_CONFIG_PATH = "${pkgs.icu78.dev}/lib/pkgconfig:${pkgs.openssl_oqs.dev}/lib/pkgconfig";
-      POSTGRES_CONFIGURE_OPTIONS = "--with-uuid=e2fs --with-openssl --with-zlib --with-libraries=${pkgs.openssl_oqs.out}/lib --with-includes=${pkgs.openssl_oqs.dev}/include";
+      # PKG_CONFIG_PATH = "${pkgs.icu78.dev}/lib/pkgconfig:${pkgs.openssl_oqs.dev}/lib/pkgconfig";
+      # POSTGRES_CONFIGURE_OPTIONS = "--with-uuid=e2fs --with-openssl --with-zlib --with-libraries=${pkgs.openssl_oqs.out}/lib --with-includes=${pkgs.openssl_oqs.dev}/include";
       POSTGRES_SKIP_INITDB = "true";
+      PITCHFORK_WEB_PORT = "19876";
+      ZLE_RPROMPT_INDENT = "0";
+      # NOTE: this will break ssh if bitwarden-ssh-agent isn't running
+      # SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
     };
   };
 
@@ -33,11 +37,13 @@
     # frequency = "monthly";
   };
 
+  xdg.enable = true;
+
   programs.zsh = {
     enable = true;
     shellAliases = {
-      update = "sh -c \"cd $HOME/Workspace/nix && git add . && sudo nix run && sudo yabai --load-sa\"";
-      source_env = "export __HM_SESS_VARS_SOURCED= && source ~/.nix-profile/etc/profile.d/hm-session-vars.sh";
+      update = "sh -c \"cd $HOME/Workspace/nix && git add . && sudo nix run\"";
+      source_env = "export __HM_SESS_VARS_SOURCED= && source /nix/var/nix/profiles/system/etc/profiles/per-user/jimmy/etc/profile.d/hm-session-vars.sh";
       src = "cd ~/Workspace";
       ls = "ls -G --color=auto";
       m = "mise";
@@ -79,7 +85,6 @@
       enable = true;
     };
     initContent = ''
-      eval "$(mise activate zsh)"
       # TODO: switch to managing pitchfork within nix
       eval "$(pitchfork activate zsh)"
     '';
@@ -146,6 +151,8 @@
     viAlias = true;
     vimAlias = true;
     vimdiffAlias = true;
+    withRuby = false;
+    withPython3 = false;
   };
 
   programs.direnv = {
@@ -170,7 +177,7 @@
 
   programs.ghostty = {
     enable = true;
-    package = lib.mkIf pkgs.stdenv.isDarwin null;
+    package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
     settings = {
       font-family = "Hack Nerd Font Mono";
       font-size = 20;
@@ -211,15 +218,12 @@
         "format_short_commit_id(id)" = "id.shortest(4)";
         prompt = ''
           separate(" ",
-            format_short_change_id_with_hidden_and_divergent_info(self),
-            format_short_commit_id(commit_id),
+            format_short_change_id_with_change_offset(self),
             if(empty, label("empty", "(empty)"), ""),
             if(description == "", label("description placeholder", "(no description)"), ""),
-            if(description.contains("megamerge"), label("mega", "(mega)"), ""),
             if(description.starts_with("wip"), label("wip", "(wip)"), ""),
             if(description.starts_with("todo"), label("todo", "(todo)"), ""),
             if(description.starts_with("vibe"), label("vibe", "(vibe)"), ""),
-            if(description.starts_with("mega"), label("mega", "(mega)"), ""),
             if(conflict, label("conflict", "(conflict)"), "")
           )
         '';
@@ -233,6 +237,9 @@
         vibe = "cyan";
         mega = "red";
       };
+      ui = {
+        default-command = "log";
+      };
     };
   };
 
@@ -241,5 +248,235 @@
     extraConfig = ''
       set editing-mode vi
     '';
+  };
+
+  programs.opam = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.k9s = {
+    enable = true;
+    plugins = {
+      toggle-helmrelease = {
+        shortCut = "Shift-T";
+        confirm = true;
+        scopes = [ "helmreleases" ];
+        description = "Toggle to suspend or resume a HelmRelease";
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "suspended=$(kubectl --context $CONTEXT get helmreleases -n $NAMESPACE $NAME -o=custom-columns=TYPE:.spec.suspend | tail -1); verb=$([ $suspended = \"true\" ] && echo \"resume\" || echo \"suspend\"); flux $verb helmrelease --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      toggle-kustomization = {
+        shortCut = "Shift-T";
+        confirm = true;
+        scopes = [ "kustomizations" ];
+        description = "Toggle to suspend or resume a Kustomization";
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "suspended=$(kubectl --context $CONTEXT get kustomizations -n $NAMESPACE $NAME -o=custom-columns=TYPE:.spec.suspend | tail -1); verb=$([ $suspended = \"true\" ] && echo \"resume\" || echo \"suspend\"); flux $verb kustomization --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-git = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "gitrepositories" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "flux reconcile source git --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-hr = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "helmreleases" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "flux reconcile helmrelease --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-helm-repo = {
+        shortCut = "Shift-Z";
+        description = "Flux reconcile";
+        scopes = [ "helmrepositories" ];
+        command = "bash";
+        background = false;
+        confirm = false;
+        args = [
+          "-c"
+          "flux reconcile source helm --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-oci-repo = {
+        shortCut = "Shift-Z";
+        description = "Flux reconcile";
+        scopes = [ "ocirepositories" ];
+        command = "bash";
+        background = false;
+        confirm = false;
+        args = [
+          "-c"
+          "flux reconcile source oci --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-ks = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "kustomizations" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "flux reconcile kustomization --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-ir = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "imagerepositories" ];
+        command = "sh";
+        background = false;
+        args = [
+          "-c"
+          "flux reconcile image repository --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-iua = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "imageupdateautomations" ];
+        command = "sh";
+        background = false;
+        args = [
+          "-c"
+          "flux reconcile image update --context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      toggle-rset = {
+        shortCut = "Shift-T";
+        confirm = false;
+        scopes = [ "resourcesets" ];
+        description = "Toggle to suspend or resume a ResourceSet";
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "reconcile=$(kubectl --context $CONTEXT get resourceset -n $NAMESPACE $NAME -o=custom-columns='TYPE:.metadata.annotations.fluxcd\\.controlplane\\.io/reconcile' | tail -1); verb=$([ $reconcile = \"disabled\" ] && echo \"resume\" || echo \"suspend\"); flux-operator $verb rset --kube-context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      toggle-inputprovider = {
+        shortCut = "Shift-T";
+        confirm = false;
+        scopes = [ "resourcesetinputprovider" ];
+        description = "Toggle to suspend or resume an InputProvider";
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "reconcile=$(kubectl --context $CONTEXT get resourcesetinputprovider -n $NAMESPACE $NAME -o=custom-columns='TYPE:.metadata.annotations.fluxcd\\.controlplane\\.io/reconcile' | tail -1); verb=$([ $reconcile = \"disabled\" ] && echo \"resume\" || echo \"suspend\"); flux-operator $verb inputprovider --kube-context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-rset = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "resourcesets" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "flux-operator reconcile rset --kube-context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-inputprovider = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "resources" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "flux-operator reconcile inputprovider --kube-context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      reconcile-fluxinstance = {
+        shortCut = "Shift-R";
+        confirm = false;
+        description = "Flux reconcile";
+        scopes = [ "fluxinstances" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "flux-operator reconcile instance --kube-context $CONTEXT -n $NAMESPACE $NAME | less -K"
+        ];
+      };
+      trace = {
+        shortCut = "Shift-Q";
+        confirm = false;
+        description = "Flux trace";
+        scopes = [ "all" ];
+        command = "bash";
+        background = false;
+        args = [
+          "-c"
+          "if [ -n \"$RESOURCE_GROUP\" ]; then api_endpoint=\"/apis/$RESOURCE_GROUP/$RESOURCE_VERSION\"; else api_endpoint=\"/api/$RESOURCE_VERSION\"; fi; api_resource=$(kubectl get --raw \"\${api_endpoint}\" | jq -r \".resources[] | select(.name==\\\"$RESOURCE_NAME\\\")\"); kind=$(echo \${api_resource} | jq -r '.kind'); namespace_arg=$(echo \${api_resource} | jq -r \"if .namespaced == true then \\\"--namespace $NAMESPACE\\\" else \\\"\\\" end\"); [ -n \"$RESOURCE_GROUP\" ] && api_version=$RESOURCE_GROUP/; api_version=\${api_version}$RESOURCE_VERSION; flux trace --context $CONTEXT --kind \${kind} --api-version \${api_version} \${namespace_arg} $NAME |& less -K"
+        ];
+      };
+      get-suspended-helmreleases = {
+        shortCut = "Shift-U";
+        confirm = false;
+        description = "Suspended Helm Releases";
+        scopes = [ "helmrelease" ];
+        command = "sh";
+        background = false;
+        args = [
+          "-c"
+          "kubectl get --context $CONTEXT --all-namespaces helmreleases.helm.toolkit.fluxcd.io -o json | jq -r '.items[] | select(.spec.suspend==true) | [.metadata.namespace,.metadata.name,.spec.suspend] | @tsv' | less -K"
+        ];
+      };
+      get-suspended-kustomizations = {
+        shortCut = "Shift-U";
+        confirm = false;
+        description = "Suspended Kustomizations";
+        scopes = [ "kustomizations" ];
+        command = "sh";
+        background = false;
+        args = [
+          "-c"
+          "kubectl get --context $CONTEXT --all-namespaces kustomizations.kustomize.toolkit.fluxcd.io -o json | jq -r '.items[] | select(.spec.suspend==true) | [.metadata.name,.spec.suspend] | @tsv' | less -K"
+        ];
+      };
+    };
+  };
+
+  programs.mise = {
+    enable = true;
+    enableZshIntegration = true;
+    globalConfig = {
+      settings = {
+        experimental = true;
+        age = {
+          ssh_identity_files = [ "~/.ssh/id_ed25519" ];
+        };
+      };
+      tools = { };
+      env = { };
+    };
   };
 }

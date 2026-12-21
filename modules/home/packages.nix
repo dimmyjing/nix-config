@@ -22,10 +22,10 @@
     kubernetes-helm
     p7zip
     gh
-    elixir
+    beamPackages.elixir
     imagemagick
     gleam
-    erlang
+    beamPackages.erlang
     (python3.withPackages (p: [ ]))
     turso-cli
     markdownlint-cli
@@ -46,7 +46,7 @@
     doctl
     fluxcd
     natscli
-    awscli
+    awscli2
     deno
     cue
     uv
@@ -85,5 +85,7 @@
       ]
     ))
     lazyjj
+    wrangler
+    antigravity-cli
   ];
 }

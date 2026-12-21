@@ -35,17 +35,6 @@ return {
   },
 
   {
-    'zbirenbaum/copilot.lua',
-    cmd = 'Copilot',
-    event = 'InsertEnter',
-    opts = {
-      suggestion = {
-        auto_trigger = true,
-      },
-    },
-  },
-
-  {
     'lifepillar/pgsql.vim',
     config = function() vim.g.sql_type_default = 'pgsql' end,
   },
@@ -142,6 +131,10 @@ return {
 
   {
     'rafikdraoui/jj-diffconflicts',
+  },
+
+  {
+    'pablopunk/pi.nvim',
   },
 
   -- {

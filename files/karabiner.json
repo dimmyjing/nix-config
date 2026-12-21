@@ -4,6 +4,32 @@
 			"complex_modifications": {
 				"rules": [
 					{
+						"description": "ctrl + shift + command + m => middle click",
+						"manipulators": [
+							{
+								"from": {
+									"key_code": "m",
+									"modifiers": {
+										"mandatory": [
+											"control",
+											"shift",
+											"command"
+										],
+										"optional": [
+											"any"
+										]
+									}
+								},
+								"to": [
+									{
+										"pointing_button": "button3"
+									}
+								],
+								"type": "basic"
+							}
+						]
+					},
+					{
 						"description": "right command + m => command + control + shift + m",
 						"manipulators": [
 							{
@@ -153,7 +179,7 @@
 								},
 								"to": [
 									{
-										"shell_command": "/run/current-system/sw/bin/yabai -m space --focus prev"
+										"shell_command": "/nix/var/nix/profiles/system/sw/bin/yabai -m space --focus prev"
 									}
 								],
 								"type": "basic"
@@ -169,7 +195,7 @@
 								},
 								"to": [
 									{
-										"shell_command": "/run/current-system/sw/bin/yabai -m space --focus next"
+										"shell_command": "/nix/var/nix/profiles/system/sw/bin/yabai -m space --focus next"
 									}
 								],
 								"type": "basic"

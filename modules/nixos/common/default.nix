@@ -15,4 +15,9 @@
     settings.experimental-features = "nix-command flakes";
     package = pkgs.lixPackageSets.stable.lix;
   };
+
+  nixpkgs.overlays = [
+    (final: prev: {
+    })
+  ];
 }

@@ -20,9 +20,6 @@ return {
 
       -- Useful status updates for LSP.
       { 'j-hui/fidget.nvim', opts = {} },
-
-      -- Allows extra capabilities provided by blink.cmp
-      'saghen/blink.cmp',
     },
     config = function()
       -- Brief aside: **What is LSP?**
@@ -285,7 +282,8 @@ return {
             end,
           },
           tofu_ls = {},
-          tsgo = {},
+          tombi = {},
+          tsc = {},
           tsp_server = {},
           -- vtsls = {
           --   settings = {
@@ -346,14 +344,12 @@ return {
             gofumpt = true,
           },
           golangci_lint_ls = {},
-          hls = {},
           nixd = {
             formatting = {
               command = { 'nixfmt' },
             },
           },
           pyright = {},
-          sourcekit = {},
         },
       }
 

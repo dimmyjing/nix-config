@@ -14,10 +14,6 @@
   Set `Show Spotlight search` to `Option Space`)
 + Open Raycast (Configure keybind to `Command Space`)
 
-### Configure Yabai (optional)
-
-It's best to follow the [reference](https://github.com/asmvik/yabai/wiki/Disabling-System-Integrity-Protection)
-
 ### Configure Pitchfork (optional)
 
 + `mise use -g pitchfork`
